@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=400">
+  <title>Jiran 근무시간</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <div id="errorMsg" class="error-msg hidden"></div>
+    <div id="notOnPage" class="not-on-page hidden">
+      <p>근무시간 페이지가 아닙니다.</p>
+      <a href="https://jiran.groupware.pro/ess/myWorkHour" target="_blank" class="go-link">
+        근무시간 페이지로 이동 →
+      </a>
+    </div>
+
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <p>데이터 로딩 중...</p>
+    </div>
+
+    <div id="content" class="content hidden">
+      <div class="summary-card">
+        <div class="summary-panels">
+          <!-- 왼쪽 패널: 이번 달 초과·부족 -->
+          <div class="summary-panel month">
+            <div class="panel-head">
+              <span>이번 달</span>
+              <span id="periodInfo" class="panel-sub">-</span>
+            </div>
+            <div class="summary-item total">
+              <span class="label">총 초과/부족</span>
+              <span id="totalOvertime" class="value">-</span>
+            </div>
+            <div id="totalOvertimeNowItem" class="summary-item total hidden">
+              <span class="label">총 초과/부족(지금 퇴근 시)</span>
+              <span id="totalOvertimeNow" class="value">-</span>
+            </div>
+          </div>
+          <!-- 오른쪽 패널: 오늘 퇴근 (근무 중일 때만) -->
+          <!-- 표 형태: 열 1 = 항목, 열 2 = 8시간 기준, 열 3 = 부족분 반영(있을 때만) -->
+          <div id="todayPanel" class="summary-panel today today-grid hidden">
+            <span class="th th-title">오늘</span>
+            <span class="th th-main">8시간 기준</span>
+            <span class="th th-sub">
+              <span class="sub-chip legend">부족분 반영</span>
+              <span class="info-icon" tabindex="0" aria-label="부족분 반영 계산 보기">i
+                <span id="shortageTip" class="info-tip" role="tooltip"></span>
+              </span>
+            </span>
+            <div id="expectedEndItem" class="today-row hidden">
+              <span class="td-label">퇴근 예정</span>
+              <span id="expectedEnd" class="td-main">-</span>
+              <span class="td-sub"><span id="expectedEndSub" class="sub-chip"></span></span>
+            </div>
+            <div id="remainTimeItem" class="today-row hidden">
+              <span class="td-label">남은 시간</span>
+              <span id="remainTime" class="td-main">-</span>
+              <span class="td-sub"><span id="remainTimeSub" class="sub-chip"></span></span>
+            </div>
+          </div>
+        </div>
+        <!-- 아래: 근무 진행도 막대 -->
+        <div class="progress-row">
+          <span class="progress-label">근무 진행도</span>
+          <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+          <span id="progressInfo" class="progress-text">-</span>
+        </div>
+      </div>
+
+      <div class="calendar-container">
+        <div class="calendar-nav">
+          <button id="prevMonthBtn" class="cal-nav-btn" title="이전 달">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <span id="calMonthLabel" class="cal-month-label">-</span>
+          <button id="nextMonthBtn" class="cal-nav-btn" title="다음 달">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+          <!-- 달력 표시 범례 -->
+          <div class="cal-legend">
+            <span class="lg-item" title="인정휴가가 있는 날"><i class="lg-swatch leave"></i>휴가</span>
+            <span class="lg-item" title="근무·휴가 시간을 직접 입력한 날"><i class="lg-swatch edited"></i>수정</span>
+            <span class="lg-item" title="공휴일로 지정한 날"><i class="lg-swatch holiday"></i>공휴일</span>
+            <span class="lg-item" title="오늘, 퇴근 전 (출근~지금 기준)"><i class="lg-swatch today"></i>근무중</span>
+            <span class="lg-item" title="문의대응: 진한 문 = 직접 지정, 연한 문 = 순환(⚙ 설정)"><i class="lg-badge">문</i><i class="lg-badge pattern">문</i>문의</span>
+          </div>
+          <button id="settingsBtn" class="refresh-btn cal-settings" title="설정 (문의대응 순환)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+          <button id="refreshBtn" class="refresh-btn cal-refresh" title="새로고침">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 4v6h-6M1 20v-6h6"/>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+          </button>
+        </div>
+        <div class="calendar-weekdays">
+          <span class="cal-wd sun">일</span>
+          <span class="cal-wd">월</span>
+          <span class="cal-wd">화</span>
+          <span class="cal-wd">수</span>
+          <span class="cal-wd">목</span>
+          <span class="cal-wd">금</span>
+          <span class="cal-wd sat">토</span>
+          <span class="cal-wd week-sum-head">Week</span>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 날짜 우클릭/클릭 컨텍스트 메뉴 -->
+  <div id="dayMenu" class="day-menu hidden">
+    <div class="day-menu-header" id="dayMenuTitle">-</div>
+    <button class="day-menu-item" data-act="holiday-on">🔴 공휴일로 지정</button>
+    <button class="day-menu-item" data-act="holiday-off">⚪ 공휴일 해제</button>
+    <button class="day-menu-item" data-act="inquiry-on">🟠 문의대응으로 지정</button>
+    <button class="day-menu-item" data-act="inquiry-no">✖️ 문의대응 X로 지정</button>
+    <button class="day-menu-item" data-act="inquiry-off">⚪ 문의대응 표시 해제</button>
+    <div class="day-menu-sep"></div>
+    <button class="day-menu-item" data-act="edit-work">⏱️ 근무시간 직접 입력</button>
+    <button class="day-menu-item" data-act="edit-leave">🟣 휴가시간 직접 입력</button>
+    <div class="day-menu-sep hidden"></div>
+    <button class="day-menu-item hidden" data-act="exclude-on">🚫 합계에서 제외</button>
+    <button class="day-menu-item hidden" data-act="exclude-off">✅ 합계에 포함</button>
+    <div class="day-menu-sep"></div>
+    <button class="day-menu-item danger" data-act="reset">↩️ 수동 수정 초기화</button>
+  </div>
+
+  <!-- 값 입력 모달 -->
+  <!-- 설정 창 (⚙ 버튼) -->
+  <div id="settingsModal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-title">설정</div>
+      <div class="settings-head">이번 주 문의대응 순환 고르기</div>
+      <p id="patternDesc" class="modal-desc">이번 주 문의대응 요일을 고르세요. (쉬는 주면 "쉼")</p>
+      <div id="cycleSteps" class="cycle-steps"></div>
+      <div id="patternStatus" class="settings-status">-</div>
+      <div class="modal-actions">
+        <button id="patternClear" class="modal-btn danger">순환 해제</button>
+        <span class="modal-actions-spacer"></span>
+        <button id="settingsClose" class="modal-btn">닫기</button>
+        <button id="patternApply" class="modal-btn primary">적용</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editModal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-title" id="modalTitle">값 입력</div>
+
+      <!-- 근무시간 입력 (출근/퇴근) -->
+      <div id="modalWork" class="modal-body hidden">
+        <p class="modal-desc">출근/퇴근 시각을 입력하면 점심(12:00~13:00)을 제외한 순근무시간으로 계산됩니다.</p>
+        <div class="modal-row">
+          <label>출근</label>
+          <input type="time" id="modalStart">
+        </div>
+        <div class="modal-row">
+          <label>퇴근</label>
+          <input type="time" id="modalEnd">
+        </div>
+      </div>
+
+      <!-- 휴가시간 입력 -->
+      <div id="modalLeave" class="modal-body hidden">
+        <p class="modal-desc">인정 휴가 시간을 선택하거나 직접 입력하세요.</p>
+        <div class="modal-presets">
+          <button class="preset-chip" data-leave="480">연차 8:00</button>
+          <button class="preset-chip" data-leave="240">반차 4:00</button>
+          <button class="preset-chip" data-leave="120">반반차 2:00</button>
+          <button class="preset-chip" data-leave="0">없음</button>
+        </div>
+        <div class="modal-row">
+          <label>직접(H:MM)</label>
+          <input type="text" id="modalLeaveInput" placeholder="예: 4:00" maxlength="6">
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="modalCancel" class="modal-btn">취소</button>
+        <button id="modalSave" class="modal-btn primary">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../utils/calculator.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

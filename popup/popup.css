@@ -1,0 +1,1216 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 13px;
+  color: #333;
+  background: #f5f5f5;
+  min-width: 520px;
+  max-width: 520px;
+}
+
+.container {
+  padding: 8px 12px;
+}
+
+
+.refresh-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  color: #666;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.refresh-btn:hover {
+  background: #e8e8e8;
+  color: #333;
+}
+
+.refresh-btn:active {
+  transform: scale(0.95);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  color: #666;
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #e8e8e8;
+  border-top-color: #1a73e8;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 12px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error-msg {
+  background: #fdecea;
+  color: #c5221f;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+
+.not-on-page {
+  text-align: center;
+  padding: 30px 20px;
+  color: #666;
+}
+
+.not-on-page p {
+  margin-bottom: 12px;
+}
+
+.go-link {
+  display: inline-block;
+  color: #1a73e8;
+  text-decoration: none;
+  padding: 8px 16px;
+  background: #e8f0fe;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.go-link:hover {
+  background: #d2e3fc;
+}
+
+/* 요약 카드: 이번 달 / 오늘 두 패널 + 아래 진행도 막대
+   (팝업 높이 600px 제한 때문에 세로를 줄인 배치) */
+.summary-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.12);
+}
+
+.summary-panels {
+  display: flex;
+  gap: 8px;
+}
+
+.summary-panel {
+  flex: 1;
+  min-width: 0;
+  border-radius: 8px;
+  padding: 5px 10px 4px;
+  background: #f8f9fa;
+  border: 1px solid #eceff1;
+}
+
+.summary-panel.today {
+  background: #f4f8ff;
+  border-color: #dfe8fb;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5f6368;
+  padding-bottom: 2px;
+  margin-bottom: 1px;
+  border-bottom: 1px solid rgba(60, 64, 67, 0.08);
+}
+
+.summary-panel.today .panel-head {
+  color: #1967d2;
+}
+
+.panel-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: #80868b;
+  white-space: nowrap;
+}
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  min-height: 22px;
+}
+
+.summary-item .label {
+  color: #5f6368;
+  font-size: 12px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary-item .value {
+  font-size: 14px;
+  font-weight: 700;
+  color: #202124;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-item .value.positive {
+  color: #188038;
+}
+
+.summary-item.total .value {
+  font-size: 16px;
+}
+
+.summary-item.total .value.positive {
+  color: #188038;
+}
+
+.summary-item.total .value.negative {
+  color: #d93025;
+}
+
+/* 부족분 반영 값 (보조) - 주황 칩 */
+.sub-chip {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #fef3e0;
+  color: #b06000;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 17px;
+  vertical-align: 1px;
+}
+
+.sub-chip.legend {
+  margin-left: 0;
+  font-size: 10px;
+  line-height: 15px;
+  padding: 0 6px;
+}
+
+.sub-chip:empty {
+  display: none;
+}
+
+/* 오늘 패널: 표 형태 (항목 | 8시간 기준 | 부족분 반영)
+   각 열 값은 열 제목과 같은 위치(가운데)에 맞춘다 */
+.today-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+}
+
+.today-grid.has-sub {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.today-row {
+  display: contents;
+}
+
+.today-grid .th {
+  font-size: 11px;
+  font-weight: 600;
+  color: #80868b;
+  white-space: nowrap;
+  padding-bottom: 2px;
+  border-bottom: 1px solid rgba(60, 64, 67, 0.08);
+  margin-bottom: 1px;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+}
+
+.today-grid .th-title {
+  grid-column: 1;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1967d2;
+}
+
+.today-grid .th-main,
+.today-grid .td-main {
+  grid-column: 2;
+  justify-content: center;
+  text-align: center;
+}
+
+.today-grid .th-sub,
+.today-grid .td-sub {
+  grid-column: 3;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.today-grid:not(.has-sub) .th-sub,
+.today-grid:not(.has-sub) .td-sub {
+  display: none;
+}
+
+.today-grid .td-label {
+  grid-column: 1;
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: #5f6368;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.today-grid .td-main {
+  font-size: 14px;
+  font-weight: 700;
+  color: #202124;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.today-grid .td-main.positive {
+  color: #188038;
+}
+
+.today-grid .td-sub .sub-chip {
+  margin-left: 0;
+}
+
+/* 제목 줄의 i 아이콘(14px + 간격 4px)만큼 오른쪽을 비워 값이 "부족분 반영" 칩 가운데에 오게 */
+.today-grid .td-sub {
+  padding-right: 18px;
+}
+
+/* 동그라미 i + 설명 오버레이 */
+.info-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid #b06000;
+  color: #b06000;
+  font-size: 9px;
+  font-weight: 800;
+  font-style: italic;
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1;
+  cursor: help;
+  outline: none;
+}
+
+.info-icon:hover,
+.info-icon:focus {
+  background: #b06000;
+  color: #fff;
+}
+
+.info-tip {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: -8px;
+  z-index: 2000;
+  width: 250px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #202124;
+  color: #e8eaed;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  cursor: default;
+}
+
+/* 위쪽 화살표 */
+.info-tip::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: 11px;
+  border: 6px solid transparent;
+  border-top: 0;
+  border-bottom-color: #202124;
+}
+
+.info-icon:hover .info-tip,
+.info-icon:focus .info-tip {
+  display: block;
+}
+
+.info-tip-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fbbc04;
+  padding-bottom: 5px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.info-tip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 1px 0;
+}
+
+.info-tip-row span:first-child {
+  color: #bdc1c6;
+  white-space: nowrap;
+}
+
+.info-tip-row span:last-child {
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.info-tip-row.strong span:last-child {
+  color: #fbbc04;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.info-tip-detail {
+  font-size: 11px;
+  color: #9aa0a6;
+  text-align: right;
+  padding-bottom: 2px;
+}
+
+.info-tip-note {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #9aa0a6;
+}
+
+/* 근무 진행도 막대 */
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  padding: 0 2px;
+}
+
+.progress-label {
+  font-size: 12px;
+  color: #5f6368;
+  white-space: nowrap;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: #e8eaed;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 3px;
+  background: #1a73e8;
+}
+
+.progress-fill.done {
+  background: #188038;
+}
+
+.progress-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #202124;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Today Work Info (?��?�� 근무?���? & �?�? ?���? ?��) */
+.today-work-info {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #e0e0e0;
+  font-size: 12px;
+  color: #666;
+}
+
+.today-work-info.hidden {
+  display: none;
+}
+
+/* 현재 근무시간 → 지금 퇴근 시 (한 줄) */
+.today-work-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 2px 0;
+}
+
+.today-work-arrow {
+  color: #999;
+  font-size: 11px;
+}
+
+/* 오늘 합계 포함/제외 선택 */
+.today-include-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+.today-include-label {
+  color: #888;
+}
+
+.today-include-opt {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  color: #555;
+}
+
+.today-include-opt input {
+  cursor: pointer;
+}
+
+.today-work-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 0;
+}
+
+.today-work-row.predict-row {
+  margin-top: 2px;
+}
+
+.today-work-label {
+  color: #666;
+}
+
+.today-work-value {
+  font-weight: 600;
+  font-size: 14px;
+  color: #1a73e8;
+}
+
+.today-work-time {
+  margin-left: 4px;
+  font-size: 11px;
+  color: #999;
+}
+
+.predict-value {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.predict-value.positive {
+  color: #1e8e3e;
+}
+
+.predict-value.negative {
+  color: #c5221f;
+}
+
+/* Calendar View */
+.calendar-container {
+  background: white;
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+/* 기록 수 + 새로고침 버튼은 달력 네비 라인 오른쪽 끝으로
+   (아래 footer 줄을 없애 팝업 높이를 줄임) */
+/* 달력 표시 범례 (월 이동 버튼과 기록 수 사이) */
+.cal-legend {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  color: #5f6368;
+  white-space: nowrap;
+}
+
+.lg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  cursor: default;
+}
+
+.lg-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid;
+}
+
+/* 범례 네모는 달력 칸 색보다 진하게 (작은 크기에서도 구분되게) */
+.lg-swatch.leave {
+  background: #c58af0;
+  border-color: #9c4fd6;
+}
+
+.lg-swatch.edited {
+  background: #f6cf4a;
+  border-color: #d4a017;
+}
+
+.lg-swatch.holiday {
+  background: #f28b82;
+  border-color: #d93025;
+}
+
+.lg-swatch.today {
+  background: #81c995;
+  border-color: #34a853;
+}
+
+.lg-badge.pattern {
+  background: #e8c48a;
+  margin-left: -1px;
+}
+
+.lg-badge {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #f29900;
+  color: #fff;
+  font-size: 8px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 12px;
+  text-align: center;
+}
+
+.cal-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #ddd;
+  background: #f8f9fa;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #5f6368;
+}
+
+.cal-nav-btn:hover {
+  background: #e8e8e8;
+}
+
+.cal-nav-btn:active {
+  transform: scale(0.95);
+}
+
+.cal-month-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a73e8;
+  min-width: 100px;
+  text-align: center;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(0, 1.3fr);
+  gap: 3px;
+  margin-bottom: 3px;
+}
+
+.cal-wd {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #5f6368;
+  padding: 2px 0;
+}
+
+.cal-wd.sun {
+  color: #c5221f;
+}
+
+.cal-wd.sat {
+  color: #1a73e8;
+}
+
+.calendar-grid {
+  display: grid;
+  /* minmax(0, …): 내용 길이와 관계없이 열 너비 고정 */
+  grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(0, 1.3fr);
+  /* 모든 줄을 가장 높은 줄 높이에 맞춰 칸 크기를 같게 */
+  grid-auto-rows: 1fr;
+  gap: 3px;
+}
+
+.cal-cell {
+  min-height: 46px;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  padding: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #fff;
+  cursor: pointer;
+  position: relative;
+}
+
+/* 문의대응 배지 - 칸 오른쪽 위 */
+.cal-inquiry-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #f29900;
+  color: #fff;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* 퇴근 기록 누락 - 빨간 테두리 + 왼쪽 위 "!" 배지 */
+.cal-cell.is-missing {
+  border-color: #f28b82;
+  box-shadow: inset 0 0 0 1px #f28b82;
+}
+
+.cal-missing-badge {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #d93025;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.cal-missing-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #d93025;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* 순환으로 채운 문의대응 - 연한 주황(회색 섞임), 직접 지정은 진한 주황 그대로 */
+.cal-inquiry-badge.pattern {
+  background: #e8c48a;
+  color: #fff;
+}
+
+/* 문의대응 X 배지 - 회색 */
+.cal-inquiry-badge.no {
+  background: #9aa0a6;
+}
+
+.cal-cell:hover {
+  border-color: #1a73e8;
+}
+
+/* 주합계 칸 (8번째 열) */
+.cal-cell.week-sum {
+  background: #f3f6fb;
+  border-color: #dde6f2;
+  cursor: default;
+  justify-content: center;
+}
+
+.cal-cell.week-sum:hover {
+  border-color: #dde6f2;
+}
+
+.week-sum-head {
+  color: #1a73e8;
+}
+
+.week-sum-work {
+  font-size: 11px;
+  font-weight: 700;
+  color: #333;
+  line-height: 1.3;
+}
+
+.week-sum-ot {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.week-sum-ot.positive {
+  color: #1e8e3e;
+}
+
+.week-sum-ot.negative {
+  color: #c5221f;
+}
+
+.week-sum-empty {
+  color: #bbb;
+  font-size: 11px;
+}
+
+.cal-cell.empty {
+  border: none;
+  background: transparent;
+  cursor: default;
+}
+
+.cal-cell.empty:hover {
+  border-color: transparent;
+}
+
+.cal-cell.sun .cal-day-num {
+  color: #c5221f;
+}
+
+.cal-cell.sat .cal-day-num {
+  color: #1a73e8;
+}
+
+/* 이전/다음 달 날짜 - 비활성 모양 (회색), 클릭은 가능 */
+.cal-cell.other-month {
+  background: #f5f5f5;
+  border-color: #eee;
+}
+
+.cal-cell.other-month .cal-day-num {
+  color: #c0c0c0;
+}
+
+/* 이전/다음 달이어도 공휴일이면 숫자를 연한 빨강으로 */
+.cal-cell.other-month.is-holiday .cal-day-num {
+  color: #f0a3a3;
+}
+
+.cal-cell.out-of-range {
+  opacity: 0.35;
+}
+
+.cal-cell.has-leave {
+  background: #f3e8fd;
+  border-color: #d9b8f5;
+}
+
+.cal-cell.is-holiday {
+  background: #fdecea;
+  border-color: #f5b8b8;
+}
+
+/* 오늘(실시간 근무중) - 연한 초록 */
+.cal-cell.is-today {
+  background: #e6f4ea;
+  border-color: #a8d5b5;
+}
+
+/* 수동 수정된 날짜 - 연한 노랑 */
+.cal-cell.is-edited {
+  background: #fff8e1;
+  border-color: #f0dca0;
+}
+
+/* 합계에서 제외된 날짜 - 취소선 + 흐림 */
+.cal-cell.is-excluded .cal-work,
+.cal-cell.is-excluded .cal-overtime,
+.cal-cell.is-excluded .cal-leave {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.cal-holiday-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #c5221f;
+  line-height: 1.2;
+}
+
+.cal-live-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #1e8e3e;
+  line-height: 1.2;
+}
+
+.cal-day-num {
+  font-size: 11px;
+  font-weight: 600;
+  color: #5f6368;
+  margin-bottom: 1px;
+}
+
+.cal-work {
+  font-size: 11px;
+  font-weight: 600;
+  color: #333;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cal-overtime {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cal-overtime.positive {
+  color: #1e8e3e;
+}
+
+.cal-overtime.negative {
+  color: #c5221f;
+}
+
+.cal-leave {
+  font-size: 10px;
+  font-weight: 700;
+  color: #8e24aa;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cal-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #999;
+  font-size: 12px;
+  padding: 20px;
+}
+
+.footer {
+  margin-top: 4px;
+  text-align: center;
+  color: #999;
+  font-size: 11px;
+}
+
+/* ===== 날짜 옵션 메뉴 ===== */
+.day-menu {
+  position: fixed;
+  z-index: 1000;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  padding: 4px;
+  min-width: 180px;
+}
+
+.day-menu-header {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1a73e8;
+  padding: 6px 10px 8px;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 4px;
+}
+
+.day-menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: #333;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.day-menu-item:hover {
+  background: #f1f5fd;
+}
+
+.day-menu-item.danger {
+  color: #c5221f;
+}
+
+.day-menu-item.disabled {
+  color: #bbb;
+  cursor: not-allowed;
+}
+
+.day-menu-item.disabled:hover {
+  background: none;
+}
+
+.day-menu-sep {
+  height: 1px;
+  background: #eee;
+  margin: 4px 0;
+}
+
+/* ===== 입력 모달 ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 10px;
+  width: 300px;
+  max-width: 90%;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  padding: 16px;
+}
+
+.modal-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a73e8;
+  margin-bottom: 12px;
+}
+
+.modal-desc {
+  font-size: 11px;
+  color: #888;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.modal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.modal-row label {
+  font-size: 12px;
+  color: #555;
+}
+
+.modal-row input {
+  padding: 6px 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #333;
+  width: 130px;
+}
+
+.modal-row input:focus {
+  outline: none;
+  border-color: #1a73e8;
+}
+
+.modal-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.preset-chip {
+  padding: 6px 10px;
+  border: 1px solid #d9b8f5;
+  background: #f7efff;
+  color: #8e24aa;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.preset-chip:hover {
+  background: #efe1fb;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.modal-btn {
+  padding: 7px 14px;
+  border: 1px solid #ddd;
+  background: #f8f9fa;
+  color: #5f6368;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.modal-btn:hover {
+  background: #eee;
+}
+
+.modal-btn.primary {
+  background: #1a73e8;
+  border-color: #1a73e8;
+  color: #fff;
+}
+
+.modal-btn.primary:hover {
+  background: #1660c8;
+}
+
+/* ===== 설정 창 (톱니 버튼) ===== */
+.calendar-nav .cal-settings {
+  margin-right: -8px;
+}
+
+.settings-head {
+  font-size: 13px;
+  font-weight: 700;
+  color: #202124;
+  margin-bottom: 4px;
+}
+
+.cycle-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.cycle-step {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fef3e0;
+  color: #b06000;
+  border: 1px solid #f6d7a7;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cycle-step.rest {
+  background: #f1f3f4;
+  color: #80868b;
+  border-color: #dadce0;
+}
+
+/* 이번 주 차례 */
+.cycle-step.current {
+  background: #f29900;
+  color: #fff;
+  border-color: #f29900;
+  box-shadow: 0 0 0 3px rgba(242, 153, 0, 0.25);
+}
+
+.cycle-step.rest.current {
+  background: #80868b;
+  border-color: #80868b;
+  box-shadow: 0 0 0 3px rgba(128, 134, 139, 0.25);
+}
+
+.cycle-arrow {
+  font-size: 10px;
+  color: #bdc1c6;
+}
+
+.modal-row input[type="date"] {
+  width: 150px;
+}
+
+.settings-status {
+  font-size: 11px;
+  color: #5f6368;
+  line-height: 1.5;
+  white-space: pre-line;
+  background: #f8f9fa;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.settings-status.error {
+  color: #d93025;
+  background: #fdecea;
+}
+
+.modal-actions-spacer {
+  flex: 1;
+}
+
+.modal-btn.danger {
+  color: #d93025;
+  border-color: #f5b8b8;
+  background: #fff;
+}
+
+.modal-btn.danger:hover {
+  background: #fdecea;
+}
+
+.modal-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
